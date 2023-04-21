@@ -1,13 +1,12 @@
 ---
 title: "Primer on Variation Inference"
 author: "David J. H. Shih"
-date: "2021-03-12"
-output: slidy_presentation
+date: last-modified
+pdf-engine: pdflatex
+format:
+  pdf
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE)
-```
 
 ## Statistical inference
 
