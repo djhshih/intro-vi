@@ -1,0 +1,111 @@
+--- 
+title: "Coordinate Ascent Variational Inference"
+author: "Hanning Chen and David J.H. Shih"
+date: last-modified
+pdf-engine: pdflatex
+format:
+  pdf:
+    include-in-header:
+      - file: math.sty
+---
+
+
+We have
+\begin{equation*}
+\begin{split}
+ \boldsymbol{z}_{1:m} = (z_1,z_2,...,z_m)\ \text{and}\ \boldsymbol{x}_{1:n} = (x_1,x_2,...,x_n).   
+\end{split}    
+\end{equation*}
+The ELBO is defined as
+\begin{equation*}
+ \text{ELBO} = -\text{E}[\log p(\boldsymbol{z}_{1:m},\boldsymbol{x}_{1:n})]+\text{E}[\log q(\boldsymbol{z}_{1:m})]+\log p(\boldsymbol{x}_{1:n}),   
+\end{equation*}
+where expectation E$(\cdot)$ is with respect to $q(\cdot)$.
+For $\forall z_j$, Pa$(z_j)$ denotes the parents of $z_j$. We specify that $i>j$. Firstly,
+\begin{equation*}
+\begin{split}
+ p(\boldsymbol{z}_{1:m},\boldsymbol{x}_{1:n}) & = p(\boldsymbol{x}_{1:n})p(\boldsymbol{z}_{1:m}|\boldsymbol{x}_{1:n}) \\
+ & = p(\boldsymbol{x}_{1:n})p(z_1|\boldsymbol{z}_{2:m}, \boldsymbol{x}_{1:n})p(\boldsymbol{z}_{2:m}, \boldsymbol{x}_{1:n}) \\
+ & = p(\boldsymbol{x}_{1:n})p(z_1|\text{Pa}(z_1), \boldsymbol{x}_{1:n})p(\boldsymbol{z}_{2:m}, \boldsymbol{x}_{1:n}) \\
+ & = p(\boldsymbol{x}_{1:n})p(z_1|\text{Pa}(z_1), \boldsymbol{x}_{1:n})p(z_2|\boldsymbol{z}_{3:m}, \boldsymbol{x}_{1:n}) p(\boldsymbol{z}_{3:m}, \boldsymbol{x}_{1:n}) \\
+ & = p(\boldsymbol{x}_{1:n})p(z_1|\text{Pa}(z_1), \boldsymbol{x}_{1:n})p(z_2|\text{Pa}(z_2), \boldsymbol{x}_{1:n}) p(\boldsymbol{z}_{3:m}, \boldsymbol{x}_{1:n}) \\
+ & = p(\boldsymbol{x}_{1:n})\prod_{j=1}^{m}p(z_j|\text{Pa}(z_j),\boldsymbol{x}_{1:n}).
+\end{split}    
+\end{equation*}
+Secondly, 
+\begin{equation*}
+\text{E}\left[\log q(\boldsymbol{z}_{1:m})\right]= \text{E}\left[\log q(z_1,z_2,...,z_m)\right]=\text{E}[\log \prod_{j=1}^{m}q(z_j)] = \sum_{j=1}^{m}\text{E}[\log q(z_j)].   
+\end{equation*}
+Thirdly, combine the conclusions above, 
+\begin{equation*}
+\text{ELBO}=\log p(\boldsymbol{x}_{1:n})+\sum_{j=1}^{m} \text{E}[\log p(z_j|\text{Pa}(z_j),\boldsymbol{x}_{1:n})] - \text{E}_j[\log q(z_j)],  
+\end{equation*}
+where E$_j$ is regarding to $q(z_j)$.
+Considering the ELBO as a function of $q(z_k)$, 
+\begin{equation*}
+\begin{split}
+ \text{ELBO} &=  \text{E}[\log p(z_k|\text{Pa}(z_k),\boldsymbol{x}_{1:n})]-\text{E}_k[\log q(z_k)] + \sum_{j\neq k}\text{E}[\log p(z_j|\text{Pa}(z_j),\boldsymbol{x}_{1:n})]+\log p(\boldsymbol{x}_{1:n}) \\
+ & = \text{E}[\log p(z_k|\text{Pa}(z_k),\boldsymbol{x}_{1:n})]-\text{E}_k[\log q(z_k)] + \text{const},
+ \end{split}
+\end{equation*}
+this leads to the objective function 
+\begin{equation*}
+ \begin{split}
+ \mathscr{L}_k & = \text{E}[\log p(z_k|\text{Pa}(z_k),\boldsymbol{x}_{1:n})]-\text{E}_k[\log q(z_k)] \\
+ & = \int q(z_1,z_2,...,z_m)\log p(z_k|\text{Pa}(z_{k}),\boldsymbol{x}_{1:n}) dz_1\cdots dz_m + \text{E}_k[\log q(z_k)] \\
+ & = \int q(z_k)q(\boldsymbol{z}_{-k})\log p(z_k|\text{Pa}(z_{k}),\boldsymbol{x}_{1:n}) dz_1\cdots dz_m + \text{E}_k[\log q(z_k)] \\
+ & = \int q(z_k) \text{E}_{-k}[\log(z_k|\text{Pa}(z_k),\boldsymbol{x}_{1:n})]dz_k -\int q(z_k)\log q(z_k) dz_k.
+\end{split} 
+\end{equation*}
+Furthermore,
+\begin{equation*} 
+\begin{split}
+ \mathscr{L}_k & =\int q(z_k)\mathbb{E}_{-k}\left[\log p(z_k|\boldsymbol{z}_{-k},x)\right]dz_k -\int q(z_k)\log q(z_k) dz_k \\
+ & = \int \underbrace{q(z_k)\mathbb{E}_{-k}\left[\log p(z_k|\boldsymbol{z}_{-k},x)\right] q(z_k)\log q(z_k) }_{\text{call this } F(q_k)}dz_k \\
+ \Rightarrow & \mathscr{L}_k=\int F[q_k]dz_k.  
+\end{split} 
+\end{equation*}
+Onwards, we drop the subscript $k$ for simplicity, that is,
+$$
+\mathscr{L}=\int F[q]dz.
+$$
+The constraint is defined as
+$$
+G[q]=\int q(z) dz =1.
+$$
+\begin{theorem}\label{1}
+Function $u(x)$ and functional $P(u)$, the functional $P(u)$ has the form of $P(u)=\int F(u,u',u'',x)dx$.  Then, $P(u)$ has extrema at
+$$
+\frac{\partial F}{\partial u} -\frac{d}{dx}\left(\frac{\partial F}{\partial u'}\right) + \frac{d^2}{dx^2}\left(\frac{\partial F}{\partial u''}\right) = 0, 
+$$
+which is the Euler-Lagrangian equation for the function $u$.
+\end{theorem}
+
+We have the Lagrangian 
+\begin{equation*}
+\begin{split}
+L[q,\lambda] & = \mathscr{L} + \lambda(G(q) - 1) \\
+& = \int F[q]dz + \lambda \int q(z) dz -\lambda\times 1 \\
+& =  \int F[q]dz + \lambda \int q(z) dz - \lambda \int \frac{1}{\sqrt{2\pi}} \exp\left\{-\frac{z^2}{2} \right\}dz \\
+& = \int F[q] - \lambda q(z) -\frac{\lambda}{\sqrt{2\pi}} \exp\left\{-\frac{z^2}{2} \right\}\  dz,
+\end{split}
+\end{equation*}
+where $\frac{1}{\sqrt{2\pi}} \exp\left\{-\frac{z^2}{2} \right\}$ is the probability function of the standard normal distribution and we can denote it as $N(0,1)$. 
+
+Here, we aim to find the extrema of $L[q,\lambda]$. Apply the theorem \ref{1}, we have  
+\begin{equation*}
+ \begin{split}
+ & \frac{\partial( F - \lambda q - \lambda N(0,1))}{\partial q} - \frac{d}{dz}  \left\{\frac{\partial ( F - \lambda q - \lambda N(0,1)) }{\partial q''}\right\} = 0 \\
+ \Leftrightarrow &\ \frac{\partial F}{\partial q} - \lambda = 0 \\
+ \Leftrightarrow &\ \frac{\partial \left\{ q(z_k)\mathbb{E}_{-k}\left[\log p(z_k|z_{-k},x)\right]-q(z_k)\log q(z_k)+\lambda q(z_k) \right\} }{\partial q} = 0 \\
+ \Leftrightarrow &\ \mathbb{E}_{-k}\left[\log p(z_k|z_{-k},x)\right] - 1 - \log q(z_k)+\lambda = 0 \\ 
+ \Leftrightarrow &\ \exp\left\{\mathbb{E}_{-k}\left[\log p(z_k|z_{-k},x)\right]-1-\log q(z_k)+\lambda\right\} =1 \\
+ \Leftrightarrow &\ q(z_k) = e^{\lambda-1}\exp\left\{\mathbb{E}_{-k}\left[\log p(z_k|z_{-k},x)\right]\right\}
+ \end{split}   
+\end{equation*}
+
+
+
+
+
+
